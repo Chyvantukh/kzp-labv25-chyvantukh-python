@@ -18,8 +18,9 @@ python -m venv .venv
 python -m pip install -e ".[dev]"
 ```
 
-Код пакунка розміщується в `src/python/`, а тести — у `tests/`. Перевірки, які
-також запускаються в CI на Ubuntu, Windows і macOS:
+Код пакунка розміщується в `src/kzp_lab06/`, а тести — у `tests/`.
+
+Перевірки, які також запускаються в CI на Ubuntu, Windows і macOS:
 
 ```powershell
 python -m pytest
