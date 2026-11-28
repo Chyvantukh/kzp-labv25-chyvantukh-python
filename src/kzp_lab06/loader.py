@@ -16,13 +16,9 @@ def _parse_float(
     try:
         value = float(row[field])
     except (KeyError, TypeError, ValueError) as error:
-        raise DataError(
-            f"Рядок {row_number}: поле {field} має бути числом"
-        ) from error
+        raise DataError(f"Рядок {row_number}: поле {field} має бути числом") from error
     if not math.isfinite(value) or value < 0:
-        raise DataError(
-            f"Рядок {row_number}: поле {field} має бути невід'ємним числом"
-        )
+        raise DataError(f"Рядок {row_number}: поле {field} має бути невід'ємним числом")
     return value
 
 
@@ -39,9 +35,7 @@ def _parse_int(
             f"Рядок {row_number}: поле {field} має бути цілим числом"
         ) from error
     if value < 0:
-        raise DataError(
-            f"Рядок {row_number}: поле {field} має бути невід'ємним"
-        )
+        raise DataError(f"Рядок {row_number}: поле {field} має бути невід'ємним")
     return value
 
 
