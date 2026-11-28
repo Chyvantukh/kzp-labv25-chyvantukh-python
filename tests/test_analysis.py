@@ -61,6 +61,10 @@ def test_aggregates_use_only_selected_records() -> None:
     summary = make_summary(_records())
 
     assert summary["count"] == 2
+    assert [record["name"] for record in summary["selected_records"]] == [
+        "Круасан",
+        "Круасан XXL",
+    ]
     assert summary["average_margin_by_kind"] == {"pastry": 8.25}
     assert summary["unique_kinds"] == {"pastry"}
     assert summary["total_weight"] == 270.0

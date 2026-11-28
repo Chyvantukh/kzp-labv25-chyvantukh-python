@@ -20,6 +20,18 @@ python -m pip install -e ".[dev]"
 
 Код пакунка розміщується в `src/kzp_lab06/`, а тести — у `tests/`.
 
+Текстовий звіт можна сформувати програмно та зберегти у вказаний файл:
+
+```python
+from pathlib import Path
+
+from kzp_lab06.loader import load_records
+from kzp_lab06.reporting import generate_report
+
+records = load_records(Path("data/input.csv"))
+generate_report(records, Path("reports/bakery_report.txt"))
+```
+
 Перевірки, які також запускаються в CI на Ubuntu, Windows і macOS:
 
 ```powershell

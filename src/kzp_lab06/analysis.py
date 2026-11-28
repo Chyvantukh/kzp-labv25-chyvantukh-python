@@ -50,6 +50,7 @@ def make_summary(
     )
     return {
         "count": len(selected),
+        "selected_records": selected,
         "average_margin_by_kind": average_margin_by_kind(selected),
         "unique_kinds": unique_kinds(selected),
         "largest_margin": largest_margin,
