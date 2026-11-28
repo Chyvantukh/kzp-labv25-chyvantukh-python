@@ -56,6 +56,17 @@ def test_load_records_rejects_empty_file(tmp_path: Path) -> None:
     [
         ("Хліб,bread,not-a-number,10,15,30", "Рядок 2: поле weight"),
         ("Хліб,bread,450,-1,15,30", "Рядок 2: поле cost"),
+        ("Хліб,bread,450,10,,30", "Рядок 2: поле price"),
+        ("Хліб,bread,450,10,not-a-price,30", "Рядок 2: поле price"),
+        (
+            "Хліб,bread,450,10,NaN,30",
+            "Рядок 2: поле price має бути невід'ємним числом",
+        ),
+        (
+            "Хліб,bread,450,10,Infinity,30",
+            "Рядок 2: поле price має бути невід'ємним числом",
+        ),
+        ("Хліб,bread,450,10,15,30.5", "Рядок 2: поле minutes"),
         ("Хліб,bread,450,10,15,-1", "Рядок 2: поле minutes"),
         ("Хліб,bread,450,10,15", "Рядок 2: поле minutes"),
         (",bread,450,10,15,30", "Рядок 2: поле name"),
@@ -84,6 +95,33 @@ def test_load_records_rejects_missing_column(tmp_path: Path) -> None:
     )
 
     with pytest.raises(DataError, match="Некоректний заголовок CSV"):
+        load_records(path)
+
+
+def test_load_records_rejects_duplicate_column_name(tmp_path: Path) -> None:
+    """Verify duplicate CSV headers are rejected rather than overwritten."""
+    path = tmp_path / "duplicate-column.csv"
+    path.write_text(
+        "name,kind,weight,cost,price,minutes,name\n",
+        encoding="utf-8",
+    )
+
+    with pytest.raises(DataError, match="Некоректний заголовок CSV"):
+        load_records(path)
+
+
+def test_load_records_rejects_extra_row_values(tmp_path: Path) -> None:
+    """Verify row values beyond the header columns are rejected."""
+    path = tmp_path / "extra-value.csv"
+    path.write_text(
+        HEADER + "Хліб,bread,450,10,15,30,unexpected\n",
+        encoding="utf-8",
+    )
+
+    with pytest.raises(
+        DataError,
+        match="Рядок 2: кількість полів не відповідає заголовку",
+    ):
         load_records(path)
 
 

@@ -46,11 +46,18 @@ def load_records(path: Path) -> list[dict[str, object]]:
             reader = csv.DictReader(source)
             if reader.fieldnames is None:
                 raise DataError("Порожній CSV-файл")
-            if set(reader.fieldnames) != REQUIRED_FIELDS:
+            if (
+                len(reader.fieldnames) != len(REQUIRED_FIELDS)
+                or set(reader.fieldnames) != REQUIRED_FIELDS
+            ):
                 raise DataError("Некоректний заголовок CSV")
 
             records: list[dict[str, object]] = []
             for row_number, row in enumerate(reader, start=2):
+                if None in row:
+                    raise DataError(
+                        f"Рядок {row_number}: кількість полів не відповідає заголовку"
+                    )
                 name = (row.get("name") or "").strip()
                 kind = (row.get("kind") or "").strip()
                 if not name:

@@ -6,6 +6,31 @@ from pathlib import Path
 from kzp_lab06.cli import main
 
 
+def _run_cli_process(
+    input_path: Path,
+    output_path: Path,
+) -> subprocess.CompletedProcess[str]:
+    """Run the package CLI with UTF-8 output captured for assertions."""
+    environment = os.environ.copy()
+    environment["PYTHONUTF8"] = "1"
+    return subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "kzp_lab06",
+            "--input",
+            str(input_path),
+            "--output",
+            str(output_path),
+        ],
+        cwd=Path(__file__).resolve().parents[1],
+        capture_output=True,
+        check=False,
+        encoding="utf-8",
+        env=environment,
+    )
+
+
 def test_main_generates_report_from_input_and_output_paths(
     tmp_path: Path,
     capsys,
@@ -57,7 +82,7 @@ def test_main_reports_invalid_input_and_returns_nonzero(
     )
 
     captured = capsys.readouterr()
-    assert status != 0
+    assert status == 1
     assert "Помилка вхідного CSV" in captured.err
     assert "Некоректний заголовок CSV" in captured.err
     assert not output_path.exists()
@@ -83,7 +108,7 @@ def test_main_reports_invalid_utf8_input_and_returns_nonzero(
     )
 
     captured = capsys.readouterr()
-    assert status != 0
+    assert status == 1
     assert "Помилка вхідного CSV" in captured.err
 
 
@@ -110,7 +135,7 @@ def test_main_reports_output_write_error_and_returns_nonzero(
     )
 
     captured = capsys.readouterr()
-    assert status != 0
+    assert status == 1
     assert "Не вдалося записати звіт" in captured.err
 
 
@@ -122,26 +147,41 @@ def test_module_entrypoint_runs_from_command_line(tmp_path: Path) -> None:
         "name,kind,weight,cost,price,minutes\nХліб,bread,450,10,15.5,40\n",
         encoding="utf-8",
     )
-    environment = os.environ.copy()
-    environment["PYTHONUTF8"] = "1"
-
-    result = subprocess.run(
-        [
-            sys.executable,
-            "-m",
-            "kzp_lab06",
-            "--input",
-            str(input_path),
-            "--output",
-            str(output_path),
-        ],
-        cwd=Path(__file__).resolve().parents[1],
-        capture_output=True,
-        check=False,
-        encoding="utf-8",
-        env=environment,
-    )
+    result = _run_cli_process(input_path, output_path)
 
     assert result.returncode == 0
     assert "Звіт збережено" in result.stdout
     assert "Хліб | bread" in output_path.read_text(encoding="utf-8")
+
+
+def test_module_entrypoint_accepts_header_only_csv(tmp_path: Path) -> None:
+    """Verify an empty CSV succeeds and generates an empty-result report."""
+    input_path = tmp_path / "empty.csv"
+    output_path = tmp_path / "report.txt"
+    input_path.write_text(
+        "name,kind,weight,cost,price,minutes\n",
+        encoding="utf-8",
+    )
+
+    result = _run_cli_process(input_path, output_path)
+
+    report = output_path.read_text(encoding="utf-8")
+    assert result.returncode == 0
+    assert "Звіт збережено" in result.stdout
+    assert "Кількість відібраних записів: 0" in report
+    assert "Відібрані записи:\n  немає\n" in report
+
+
+def test_module_entrypoint_returns_nonzero_for_invalid_csv(
+    tmp_path: Path,
+) -> None:
+    """Verify invalid CLI input exits nonzero and explains the failure."""
+    input_path = tmp_path / "invalid.csv"
+    output_path = tmp_path / "report.txt"
+    input_path.write_text("wrong,header\n", encoding="utf-8")
+    result = _run_cli_process(input_path, output_path)
+
+    assert result.returncode == 1
+    assert "Помилка вхідного CSV" in result.stderr
+    assert "Некоректний заголовок CSV" in result.stderr
+    assert not output_path.exists()
