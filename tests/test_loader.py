@@ -5,7 +5,6 @@ import pytest
 from kzp_lab06.errors import DataError
 from kzp_lab06.loader import load_records
 
-
 HEADER = "name,kind,weight,cost,price,minutes\n"
 
 
