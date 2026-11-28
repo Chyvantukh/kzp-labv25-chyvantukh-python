@@ -91,8 +91,6 @@ src/kzp_lab06/
 `make_summary(records, threshold=5.0)`, `generate_report(records, output_path,
 threshold=5.0)`.
 
-_ЗАПОВНИТИ: функція з `*args` і `**kwargs`, її приклад виклику та тест. У поточному
-коді такої функції немає (див. зауваження в кінці)._
 
 ## 7. Алгоритм аналізу
 
