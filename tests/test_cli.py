@@ -183,7 +183,7 @@ def test_module_entrypoint_prints_version_without_processing_csv() -> None:
     )
 
     assert result.returncode == 0
-    assert result.stdout.strip() == "kzp-lab06 1.0.0"
+    assert result.stdout.strip() == "kzp-lab06 1.0.1"
     assert result.stderr == ""
 
 
