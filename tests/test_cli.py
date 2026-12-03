@@ -172,6 +172,21 @@ def test_module_entrypoint_accepts_header_only_csv(tmp_path: Path) -> None:
     assert "Відібрані записи:\n  немає\n" in report
 
 
+def test_module_entrypoint_prints_version_without_processing_csv() -> None:
+    """Verify --version prints package metadata and exits successfully."""
+    result = subprocess.run(
+        [sys.executable, "-m", "kzp_lab06", "--version"],
+        cwd=Path(__file__).resolve().parents[1],
+        capture_output=True,
+        check=False,
+        encoding="utf-8",
+    )
+
+    assert result.returncode == 0
+    assert result.stdout.strip() == "kzp-lab06 1.0.0"
+    assert result.stderr == ""
+
+
 def test_module_entrypoint_returns_nonzero_for_invalid_csv(
     tmp_path: Path,
 ) -> None:
