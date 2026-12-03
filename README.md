@@ -7,6 +7,8 @@ Java-роботи зберігаються в репозиторії
 
 Зміни реалізуються в окремих гілках від захищеної `main` і надходять через Pull Request.
 
+[![Python CI](https://github.com/Chyvantukh/kzp-labv25-chyvantukh-python/actions/workflows/python.yml/badge.svg)](https://github.com/Chyvantukh/kzp-labv25-chyvantukh-python/actions/workflows/python.yml)
+
 ## Призначення
 
 Пакунок `kzp_lab06` (LAB_06, варіант №25, предметна область «пекарня») читає
@@ -41,10 +43,20 @@ python -m kzp_lab06 --input data/input.csv --output reports/bakery_report.txt
 kzp-lab06 -i data/input.csv -o reports/bakery_report.txt
 ```
 
+Переглянути версію встановленого пакунка можна командою
+`python -m kzp_lab06 --version`:
+
+```text
+kzp-lab06 1.0.1
+```
+
+Поточна версія пакунка — `1.0.1`; відповідна назва Git-тега — `v1.0.1`.
+
 | Параметр | Скорочено | Обов'язковий | Опис |
 | --- | --- | --- | --- |
 | `--input` | `-i` | так | шлях до вхідного CSV-файлу |
 | `--output` | `-o` | так | шлях до текстового звіту; відсутні каталоги створюються |
+| `--version` | — | ні | виводить версію пакета та завершує роботу |
 
 Поріг маржі в CLI не налаштовується: використовується `5.00`
 (`DEFAULT_MARGIN_THRESHOLD` в `analysis.py`).
@@ -76,11 +88,16 @@ name,kind,weight,cost,price,minutes
 ```python
 from pathlib import Path
 
+from kzp_lab06.analysis import make_summary
 from kzp_lab06.loader import load_records
 from kzp_lab06.reporting import generate_report
 
 records = load_records(Path("data/input.csv"))
 generate_report(records, Path("reports/bakery_report.txt"))
+
+summary = make_summary(
+    records, "weight", "cost", weight="Загальна вага", cost="Загальна собівартість"
+)
 ```
 
 ## Перевірки

@@ -8,7 +8,8 @@
 - Порогова маржа `threshold`: `5.00`. Часових полів немає, `reference_date` не застосовується.
 - Маржа виробу: `price - cost`. У вибірку потрапляють записи, для яких `margin > 5.00`.
 - ОС і версія Python: Windows 10, Python 3.13.5
-- Версія пакета: `1.0.0` (`pyproject.toml`). Git-тег: `v1.0.0`.
+- Версія пакета: `1.0.1` (`pyproject.toml` і `kzp-lab06 --version`).
+- Відповідна назва Git-тега: `v1.0.1`.
 - Репозиторій: <https://github.com/Chyvantukh/kzp-labv25-chyvantukh-python>.
 
 ## 2. Мета роботи
@@ -88,11 +89,13 @@ src/kzp_lab06/
 ## 6. Функції
 
 Типові параметри: `select_by_margin(records, threshold=5.0)`,
-`make_summary(records, threshold=5.0)`, `generate_report(records, output_path,
-threshold=5.0)`.
+`make_summary(records, *metrics, threshold=5.0, **labels)`,
+`generate_report(records, output_path, threshold=5.0)`.
 
-_ЗАПОВНИТИ: функція з `*args` і `**kwargs`, її приклад виклику та тест. У поточному
-коді такої функції немає (див. зауваження в кінці)._
+Приклад: `make_summary(records, "weight", "cost", threshold=5.0,
+weight="Загальна вага", cost="Загальна собівартість")` повертає суму відібраних
+значень кожної позиційної метрики під ключем за замовчуванням або під назвою з
+іменованого аргументу. Невідома метрика завершує виклик винятком `ValueError`.
 
 ## 7. Алгоритм аналізу
 
@@ -161,7 +164,7 @@ _ЗАПОВНИТИ: функція з `*args` і `**kwargs`, її прикла�
 
 ## 10. Тестування
 
-`python -m pytest` — 33 тести (`tests/`).
+`python -m pytest` запускає весь набір тестів у `tests/`.
 
 - Коректні дані: перетворення полів, нормалізація тексту, відбір, агрегати,
   стабільний порядок звіту, запис UTF-8.
@@ -170,9 +173,12 @@ _ЗАПОВНИТИ: функція з `*args` і `**kwargs`, її прикла�
 - Негативні: хибне число, відсутній стовпець, дубльована назва стовпця, зайві
   значення в рядку, помилка читання файла, невалідний UTF-8, помилка запису.
 - CLI: успіх, ненульові коди, запуск `python -m kzp_lab06`.
+- Версію з `pyproject.toml` виводить `python -m kzp_lab06 --version`;
+  відповідну поведінку перевіряє `test_module_entrypoint_prints_version_without_processing_csv`.
 
-_ЗАПОВНИТИ: тести на відсутнє значення в рядку, від'ємне число та дублікати
-записів — перевірте, чи покриті вони наявними параметризованими тестами._
+Параметризовані тести завантажувача перевіряють порожні поля та від'ємні числа;
+окремо перевіряється відхилення повторних назв стовпців. Повторні назви виробів
+у вхідних даних допускаються.
 
 ## 11. Якість та пакетування
 
@@ -183,17 +189,19 @@ python -m ruff format --check .
 python -m pip install build
 python -m build --wheel
 python -m venv .venv-wheel
-.venv-wheel\Scripts\python -m pip install --no-deps dist\kzp_labv25_chyvantukh_python-1.0.0-py3-none-any.whl
+.venv-wheel\Scripts\python -m pip install --no-deps dist\kzp_labv25_chyvantukh_python-1.0.1-py3-none-any.whl
 .venv-wheel\Scripts\python -m kzp_lab06 --input data\input.csv --output reports\wheel-summary.txt
+.venv-wheel\Scripts\python -m kzp_lab06 --version
 ```
 
 У Linux і macOS замість `.venv-wheel\Scripts\python` — `.venv-wheel/bin/python`.
 
-Локальна перевірка (Python 3.13, Linux): 33 тести пройшли; `ruff check` — без
-зауважень; `ruff format --check` — усі файли відформатовано; wheel
-`kzp_labv25_chyvantukh_python-1.0.0-py3-none-any.whl` зібрано, встановлено з
-`--no-deps` у чисте середовище, звіт із wheel побайтово збігається з
-`reports/bakery_report.txt`.
+У попередньому локальному прогоні (Python 3.13, Linux) пройшли 33 тести,
+`ruff check` і `ruff format --check`; wheel версії `1.0.0` було зібрано та
+перевірено у чистому середовищі. Ці результати стосуються попередньої версії.
+Для релізу `1.0.1` наведені команди повторно збирають і перевіряють wheel,
+включно з виводом версії. Результати повторного локального прогону для `1.0.1`
+не зафіксовані; актуальний CI-результат потрібно звірити з перевірками PR #15.
 
 ## 12. GitHub Actions
 
@@ -201,7 +209,11 @@ Workflow `.github/workflows/python.yml` (Python 3.11): `test` на Ubuntu, Windo
 macOS (pytest, `ruff format --check`, `ruff check`), далі `build` — збірка wheel і
 завантаження артефакту `python-wheel`.
 
-GitHub Actions: <https://github.com/Chyvantukh/kzp-labv25-chyvantukh-python/actions/runs/46179118642>
+Статус workflow: [![Python CI](https://github.com/Chyvantukh/kzp-labv25-chyvantukh-python/actions/workflows/python.yml/badge.svg)](https://github.com/Chyvantukh/kzp-labv25-chyvantukh-python/actions/workflows/python.yml).
+Історичний запуск: <https://github.com/Chyvantukh/kzp-labv25-chyvantukh-python/actions/runs/46179118642>.
+Результат перевірок PR #15 слід переглядати у його вкладці
+[Checks](https://github.com/Chyvantukh/kzp-labv25-chyvantukh-python/pull/15/checks);
+badge показує статус workflow репозиторію.
 
 ## 13. GitHub Issues і Pull Request
 
@@ -217,9 +229,19 @@ GitHub Actions: <https://github.com/Chyvantukh/kzp-labv25-chyvantukh-python/acti
 | #6 | `test`: покриття обробки CSV і CLI | `pytest` (33 тести) |
 | #7 | `build`: ruff і CI на трьох ОС | `ruff check`, `ruff format --check`, GitHub Actions |
 | #8 | `docs`: README і REPORT | відповідність прикладів фактичній поведінці |
+| #10 | `fix`: виправлення функції аналізу `make_summary` | параметризовані тести `test_analysis.py` для метрик, підписів і непідтримуваної метрики |
+| #11 | `feat`: опція CLI `--version` | `test_module_entrypoint_prints_version_without_processing_csv` перевіряє вивід версії без CSV |
+| #12 | `test`: тести аналізу та опції версії | `test_analysis.py` і `test_cli.py`; запуск `python -m pytest` |
+| #13 | `build`: версія пакета `1.0.1` | звірка `pyproject.toml` з результатом `kzp-lab06 --version` |
+| #14 | `docs`: документація релізу, версії та Git-тега | README й цей звіт містять версію `1.0.1` і назву тега `v1.0.1` |
 
-Pull Request із документацією: [#9](https://github.com/Chyvantukh/kzp-labv25-chyvantukh-python/pull/9)
+Pull Request для версії `1.0.0`:
+[#9](https://github.com/Chyvantukh/kzp-labv25-chyvantukh-python/pull/9)
 (`Closes #8`).
+
+Pull Request для версії `1.0.1`:
+[#15](https://github.com/Chyvantukh/kzp-labv25-chyvantukh-python/pull/15)
+(Issues #10–#14).
 
 ## 14. Академічна доброчесність
 
