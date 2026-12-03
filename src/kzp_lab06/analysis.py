@@ -41,14 +41,17 @@ def unique_kinds(records: Iterable[dict[str, object]]) -> set[str]:
 
 def make_summary(
     records: Iterable[dict[str, object]],
+    *metrics: str,
     threshold: float = DEFAULT_MARGIN_THRESHOLD,
+    **labels: str,
 ) -> dict[str, object]:
-    """Summarize only records whose margin exceeds the configured threshold."""
-    selected = select_by_margin(records, threshold)
+    """Summarize filtered records and optional numeric metric totals."""
+    known_metrics = {"weight", "cost", "price", "minutes", "margin"}
+    selected = select_by_margin(list(records), threshold)
     largest_margin = (
         max(selected, key=lambda record: float(record["margin"])) if selected else None
     )
-    return {
+    summary: dict[str, object] = {
         "count": len(selected),
         "selected_records": selected,
         "average_margin_by_kind": average_margin_by_kind(selected),
@@ -56,3 +59,9 @@ def make_summary(
         "largest_margin": largest_margin,
         "total_weight": sum(float(record["weight"]) for record in selected),
     }
+    for metric in metrics:
+        if metric not in known_metrics:
+            raise ValueError(f"Невідома метрика: {metric}")
+        key = labels.get(metric, metric)
+        summary[key] = sum(float(record[metric]) for record in selected)
+    return summary

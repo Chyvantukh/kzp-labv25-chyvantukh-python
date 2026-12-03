@@ -1,3 +1,5 @@
+import pytest
+
 from kzp_lab06.analysis import (
     average_margin_by_kind,
     make_summary,
@@ -80,3 +82,41 @@ def test_make_summary_handles_empty_selection() -> None:
     assert summary["unique_kinds"] == set()
     assert summary["largest_margin"] is None
     assert summary["total_weight"] == 0.0
+
+
+@pytest.mark.parametrize(
+    ("metrics", "labels", "expected"),
+    [
+        (("weight",), {"weight": "Загальна вага"}, {"Загальна вага": 270.0}),
+        (
+            ("weight", "cost"),
+            {
+                "weight": "Загальна вага",
+                "cost": "Загальна собівартість",
+            },
+            {"Загальна вага": 270.0, "Загальна собівартість": 24.0},
+        ),
+    ],
+)
+def test_make_summary_accepts_metrics_args_and_label_kwargs(
+    metrics: tuple[str, ...],
+    labels: dict[str, str],
+    expected: dict[str, float],
+) -> None:
+    """Verify one or more positional metrics and keyword labels are supported."""
+    summary = make_summary(_records(), *metrics, threshold=5.0, **labels)
+
+    assert {label: summary[label] for label in expected} == expected
+
+
+def test_make_summary_rejects_unknown_metric() -> None:
+    """Verify unsupported or text-only metric names raise ValueError."""
+    with pytest.raises(ValueError, match="Невідома метрика"):
+        make_summary(_records(), "name")
+
+
+def test_make_summary_accepts_margin_metric_without_extra_label() -> None:
+    """Verify the calculated margin field can be requested and summed."""
+    summary = make_summary(_records(), "margin")
+
+    assert summary["margin"] == 16.5

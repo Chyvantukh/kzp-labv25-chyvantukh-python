@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "kzp-labv25-chyvantukh-python"
-version = "1.0.0"
+version = "1.0.1"
 description = "Python projects for the Cross-platform programming course."
 readme = "README.md"
 requires-python = ">=3.11"

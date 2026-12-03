@@ -1,6 +1,7 @@
 import argparse
 import sys
 from collections.abc import Sequence
+from importlib.metadata import version
 from pathlib import Path
 
 from .errors import DataError
@@ -11,7 +12,13 @@ from .reporting import generate_report
 def _build_parser() -> argparse.ArgumentParser:
     """Create the command-line parser for bakery report generation."""
     parser = argparse.ArgumentParser(
-        description="Обробити CSV-файл пекарні та зберегти текстовий звіт."
+        prog="kzp-lab06",
+        description="Обробити CSV-файл пекарні та зберегти текстовий звіт.",
+    )
+    parser.add_argument(
+        "--version",
+        action="version",
+        version=f"%(prog)s {version('kzp-labv25-chyvantukh-python')}",
     )
     parser.add_argument(
         "--input",
