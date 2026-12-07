@@ -27,7 +27,7 @@ def _parse_int(
     field: str,
     row_number: int,
 ) -> int:
-    """Parse a non-negative integer field from a CSV row."""
+    """Parse a non-negative integer field."""
     try:
         value = int(row[field])
     except (KeyError, TypeError, ValueError) as error:

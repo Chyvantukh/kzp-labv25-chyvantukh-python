@@ -2,8 +2,8 @@ from pathlib import Path
 
 import pytest
 
-from kzp_lab06.errors import DataError
-from kzp_lab06.loader import load_records
+from kzp_lab.errors import DataError
+from kzp_lab.loader import load_records
 
 HEADER = "name,kind,weight,cost,price,minutes\n"
 

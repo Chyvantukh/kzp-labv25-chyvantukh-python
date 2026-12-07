@@ -3,7 +3,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from kzp_lab06.cli import main
+from kzp_lab.cli import main
 
 
 def _run_cli_process(
@@ -17,7 +17,7 @@ def _run_cli_process(
         [
             sys.executable,
             "-m",
-            "kzp_lab06",
+            "kzp_lab",
             "--input",
             str(input_path),
             "--output",
@@ -175,7 +175,7 @@ def test_module_entrypoint_accepts_header_only_csv(tmp_path: Path) -> None:
 def test_module_entrypoint_prints_version_without_processing_csv() -> None:
     """Verify --version prints package metadata and exits successfully."""
     result = subprocess.run(
-        [sys.executable, "-m", "kzp_lab06", "--version"],
+        [sys.executable, "-m", "kzp_lab", "--version"],
         cwd=Path(__file__).resolve().parents[1],
         capture_output=True,
         check=False,
@@ -183,7 +183,7 @@ def test_module_entrypoint_prints_version_without_processing_csv() -> None:
     )
 
     assert result.returncode == 0
-    assert result.stdout.strip() == "kzp-lab06 1.0.1"
+    assert result.stdout.strip() == "kzp-lab 2.0.0"
     assert result.stderr == ""
 
 

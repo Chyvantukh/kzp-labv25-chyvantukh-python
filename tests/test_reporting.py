@@ -1,7 +1,7 @@
 from pathlib import Path
 
-from kzp_lab06.analysis import make_summary
-from kzp_lab06.reporting import format_report, generate_report
+from kzp_lab.analysis import make_summary
+from kzp_lab.reporting import format_report, generate_report
 
 
 def _records() -> list[dict[str, object]]:
