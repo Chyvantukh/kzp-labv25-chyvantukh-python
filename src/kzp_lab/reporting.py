@@ -1,20 +1,21 @@
 from collections.abc import Iterable
 from pathlib import Path
 
-from .analysis import DEFAULT_MARGIN_THRESHOLD, make_summary
+from .analysis import BakeryRecord, DEFAULT_MARGIN_THRESHOLD, make_summary
+from .models import BakerySummary
 
 
-def format_report(summary: dict[str, object], threshold: float) -> str:
+def format_report(summary: BakerySummary, threshold: float) -> str:
     """Format summary indicators as deterministic UTF-8-ready text."""
     lines = [
         "ЗВІТ ПРО ОБРОБКУ ДАНИХ ПЕКАРНІ",
         f"Порогова маржа: {threshold:.2f}",
-        f"Кількість відібраних записів: {summary['count']}",
+        f"Кількість відібраних записів: {summary.count}",
         "",
         "Відібрані записи:",
     ]
     selected_records = sorted(
-        summary["selected_records"],
+        summary.selected_records,
         key=lambda record: (
             str(record["kind"]),
             str(record["name"]),
@@ -37,7 +38,7 @@ def format_report(summary: dict[str, object], threshold: float) -> str:
     else:
         lines.append("  немає")
     lines.extend(["", "Середня маржа за видом виробу:"])
-    averages = summary["average_margin_by_kind"]
+    averages = summary.average_margin_by_kind
     if averages:
         lines.extend(
             f"  {kind}: {float(average):.2f}"
@@ -46,14 +47,14 @@ def format_report(summary: dict[str, object], threshold: float) -> str:
     else:
         lines.append("  немає")
 
-    kinds = sorted(summary["unique_kinds"])
+    kinds = sorted(summary.unique_kinds)
     lines.append("Унікальні види виробів: " + (", ".join(kinds) if kinds else "немає"))
-    largest = summary["largest_margin"]
+    largest = summary.largest_margin
     if largest is None:
         lines.append("Найбільша маржа: немає")
     else:
         lines.append(f"Найбільша маржа: {float(largest['margin']):.2f}")
-    lines.append(f"Загальна вага: {float(summary['total_weight']):.2f}")
+    lines.append(f"Загальна вага: {summary.total_weight:.2f}")
     return "\n".join(lines) + "\n"
 
 
@@ -65,7 +66,7 @@ def write_report(path: Path, text: str) -> None:
 
 
 def generate_report(
-    records: Iterable[dict[str, object]],
+    records: Iterable[BakeryRecord],
     output_path: Path,
     threshold: float = DEFAULT_MARGIN_THRESHOLD,
 ) -> None:

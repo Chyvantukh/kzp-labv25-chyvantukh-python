@@ -1,6 +1,6 @@
 import pytest
 
-from kzp_lab06.analysis import (
+from kzp_lab.analysis import (
     average_margin_by_kind,
     make_summary,
     margins,

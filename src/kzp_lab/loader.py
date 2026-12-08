@@ -3,6 +3,7 @@ import math
 from pathlib import Path
 
 from .errors import DataError
+from .models import Bread, Pastry
 
 REQUIRED_FIELDS = {"name", "kind", "weight", "cost", "price", "minutes"}
 
@@ -27,7 +28,7 @@ def _parse_int(
     field: str,
     row_number: int,
 ) -> int:
-    """Parse a non-negative integer field from a CSV row."""
+    """Parse a non-negative integer field."""
     try:
         value = int(row[field])
     except (KeyError, TypeError, ValueError) as error:
@@ -39,8 +40,8 @@ def _parse_int(
     return value
 
 
-def load_records(path: Path) -> list[dict[str, object]]:
-    """Read and validate bakery records from a UTF-8 CSV file."""
+def load_records(path: Path) -> list[Bread | Pastry]:
+    """Read bakery rows and create validated bread or pastry objects."""
     try:
         with path.open("r", encoding="utf-8", newline="") as source:
             reader = csv.DictReader(source)
@@ -52,7 +53,7 @@ def load_records(path: Path) -> list[dict[str, object]]:
             ):
                 raise DataError("Некоректний заголовок CSV")
 
-            records: list[dict[str, object]] = []
+            records: list[Bread | Pastry] = []
             for row_number, row in enumerate(reader, start=2):
                 if None in row:
                     raise DataError(
@@ -73,16 +74,28 @@ def load_records(path: Path) -> list[dict[str, object]]:
                 cost = _parse_float(row, "cost", row_number)
                 price = _parse_float(row, "price", row_number)
                 minutes = _parse_int(row, "minutes", row_number)
-                records.append(
-                    {
-                        "name": name,
-                        "kind": kind,
-                        "weight": weight,
-                        "cost": cost,
-                        "price": price,
-                        "minutes": minutes,
-                    }
-                )
+                if kind not in {"bread", "pastry"}:
+                    raise DataError(f"Рядок {row_number}: невідомий тип виробу: {kind}")
+                try:
+                    if kind == "bread":
+                        item = Bread(
+                            name=name,
+                            weight=weight,
+                            cost=cost,
+                            price=price,
+                            minutes=minutes,
+                        )
+                    else:
+                        item = Pastry(
+                            name=name,
+                            weight=weight,
+                            cost=cost,
+                            price=price,
+                            minutes=minutes,
+                        )
+                except ValueError as error:
+                    raise DataError(f"Рядок {row_number}: {error}") from error
+                records.append(item)
             return records
     except DataError:
         raise
