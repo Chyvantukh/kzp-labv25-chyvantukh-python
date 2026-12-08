@@ -1,20 +1,36 @@
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 
-from .models import BakerySummary
+from .models import BakerySummary, MarginCalculable
 
 DEFAULT_MARGIN_THRESHOLD = 5.0
+BakeryRecord = Mapping[str, object] | MarginCalculable
 
 
-def margins(records: Iterable[dict[str, object]]) -> list[dict[str, object]]:
-    """Return copies of records with margin calculated as price minus cost."""
-    return [
-        {**record, "margin": float(record["price"]) - float(record["cost"])}
-        for record in records
-    ]
+def _record_with_margin(record: BakeryRecord) -> dict[str, object]:
+    """Convert a mapping or protocol-compatible item into an analyzed record."""
+    if isinstance(record, Mapping):
+        return {
+            **record,
+            "margin": float(record["price"]) - float(record["cost"]),
+        }
+    return {
+        "name": record.name,
+        "kind": record.kind,
+        "weight": record.weight,
+        "cost": record.cost,
+        "price": record.price,
+        "minutes": record.minutes,
+        "margin": record.calculate_margin(),
+    }
+
+
+def margins(records: Iterable[BakeryRecord]) -> list[dict[str, object]]:
+    """Return normalized records with margins from their shared interface."""
+    return [_record_with_margin(record) for record in records]
 
 
 def select_by_margin(
-    records: Iterable[dict[str, object]],
+    records: Iterable[BakeryRecord],
     threshold: float = DEFAULT_MARGIN_THRESHOLD,
 ) -> list[dict[str, object]]:
     """Select records whose calculated margin is strictly above threshold."""
@@ -24,25 +40,33 @@ def select_by_margin(
 
 
 def average_margin_by_kind(
-    records: Iterable[dict[str, object]],
+    records: Iterable[BakeryRecord],
 ) -> dict[str, float]:
     """Calculate average margin per kind from the provided records."""
     totals: dict[str, float] = {}
     counts: dict[str, int] = {}
     for record in records:
-        kind = str(record["kind"])
-        totals[kind] = totals.get(kind, 0.0) + float(record["margin"])
+        if isinstance(record, Mapping):
+            kind = str(record["kind"])
+            margin = float(record["margin"])
+        else:
+            kind = record.kind
+            margin = record.calculate_margin()
+        totals[kind] = totals.get(kind, 0.0) + margin
         counts[kind] = counts.get(kind, 0) + 1
     return {kind: totals[kind] / counts[kind] for kind in sorted(totals)}
 
 
-def unique_kinds(records: Iterable[dict[str, object]]) -> set[str]:
+def unique_kinds(records: Iterable[BakeryRecord]) -> set[str]:
     """Return the unique kind values from the provided records."""
-    return {str(record["kind"]) for record in records}
+    return {
+        str(record["kind"]) if isinstance(record, Mapping) else record.kind
+        for record in records
+    }
 
 
 def make_summary(
-    records: Iterable[dict[str, object]],
+    records: Iterable[BakeryRecord],
     *metrics: str,
     threshold: float = DEFAULT_MARGIN_THRESHOLD,
     **labels: str,

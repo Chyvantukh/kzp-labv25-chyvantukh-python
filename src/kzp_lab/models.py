@@ -2,7 +2,22 @@
 
 from dataclasses import dataclass, field
 import math
-from typing import Any
+from typing import Any, Protocol
+
+
+class MarginCalculable(Protocol):
+    """Describe the common fields and margin operation used by analysis."""
+
+    name: str
+    kind: str
+    weight: float
+    cost: float
+    price: float
+    minutes: int
+
+    def calculate_margin(self) -> float:
+        """Return the item's calculated margin."""
+        ...
 
 
 class BakeryItem:
