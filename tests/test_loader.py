@@ -4,7 +4,7 @@ import pytest
 
 from kzp_lab.errors import DataError
 from kzp_lab.loader import load_records
-from kzp_lab.models import Bread
+from kzp_lab.models import Bread, Pastry
 
 HEADER = "name,kind,weight,cost,price,minutes\n"
 
@@ -15,21 +15,25 @@ def test_load_records_converts_fields_and_normalizes_text(
     """Verify a valid quoted CSV row is converted to typed values."""
     path = tmp_path / "input.csv"
     path.write_text(
-        HEADER + '"Батон, французький",bread,450,18.50,24.00,40\n',
+        HEADER
+        + '"Батон, французький",bread,450,18.50,24.00,40\n'
+        + "Круасан,pastry,90,8.00,13.50,30\n",
         encoding="utf-8",
     )
 
     records = load_records(path)
 
-    assert len(records) == 1
-    record = records[0]
-    assert isinstance(record, Bread)
-    assert record.name == "Батон, французький"
-    assert record.kind == "bread"
-    assert record.weight == 450.0
-    assert record.cost == 18.5
-    assert record.price == 24.0
-    assert record.minutes == 40
+    bread, pastry = records
+    assert isinstance(bread, Bread)
+    assert bread.name == "Батон, французький"
+    assert bread.kind == "bread"
+    assert bread.weight == 450.0
+    assert bread.cost == 18.5
+    assert bread.price == 24.0
+    assert bread.minutes == 40
+    assert isinstance(pastry, Pastry)
+    assert pastry.name == "Круасан"
+    assert pastry.kind == "pastry"
 
 
 def test_load_records_accepts_empty_but_headered_csv(
@@ -71,6 +75,7 @@ def test_load_records_rejects_empty_file(tmp_path: Path) -> None:
         ("Хліб,bread,450,10,15", "Рядок 2: поле minutes"),
         (",bread,450,10,15,30", "Рядок 2: поле name"),
         ("Хліб,,450,10,15,30", "Рядок 2: поле kind"),
+        ("Хліб,cake,450,10,15,30", "Рядок 2: невідомий тип виробу: cake"),
     ],
 )
 def test_load_records_reports_invalid_row(

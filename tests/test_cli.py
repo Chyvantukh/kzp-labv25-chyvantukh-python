@@ -88,6 +88,33 @@ def test_main_reports_invalid_input_and_returns_nonzero(
     assert not output_path.exists()
 
 
+def test_main_reports_unknown_kind_with_row_number(
+    tmp_path: Path,
+    capsys,
+) -> None:
+    """Verify unknown model types fail through the CLI with row context."""
+    input_path = tmp_path / "unknown-kind.csv"
+    input_path.write_text(
+        "name,kind,weight,cost,price,minutes\nХліб,cake,450,10,15,30\n",
+        encoding="utf-8",
+    )
+    output_path = tmp_path / "report.txt"
+
+    status = main(
+        [
+            "--input",
+            str(input_path),
+            "--output",
+            str(output_path),
+        ]
+    )
+
+    captured = capsys.readouterr()
+    assert status == 1
+    assert "Рядок 2: невідомий тип виробу: cake" in captured.err
+    assert not output_path.exists()
+
+
 def test_main_reports_invalid_utf8_input_and_returns_nonzero(
     tmp_path: Path,
     capsys,
