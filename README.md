@@ -3,7 +3,7 @@
 Окремий репозиторій для Python-робіт курсу «Кросплатформні засоби програмування».
 
 Java-роботи зберігаються в репозиторії
-[kzp-labv25-chyvantukh](https://github.com/Chyvantukh/kzp-labv25-chyvantukh).
+[kzp-labv25-chyvantukh-java](https://github.com/Chyvantukh/kzp-labv25-chyvantukh-java).
 
 Зміни реалізуються в окремих гілках від захищеної `main` і надходять через Pull Request.
 
@@ -11,9 +11,29 @@ Java-роботи зберігаються в репозиторії
 
 ## Призначення
 
-Пакунок `kzp_lab06` (LAB_06, варіант №25, предметна область «пекарня») читає
-CSV-файл із виробами, обчислює маржу `price - cost`, відбирає записи з маржею
-строго більшою за поріг `5.00` і зберігає текстовий звіт у UTF-8.
+Пакунок `kzp_lab` (LAB_07, варіант №25, предметна область «пекарня») читає
+CSV-файл, створює типізовані об'єкти виробів, обчислює маржу `price - cost`,
+відбирає записи з маржею строго більшою за `5.00` і зберігає текстовий звіт
+у UTF-8. Назва дистрибутива — `kzp-labv25-chyvantukh-python`, версія — `2.0.0`;
+модульний запуск: `python -m kzp_lab`.
+
+### Об'єктна модель
+
+`BakeryItem` перевіряє та нормалізує спільні поля виробу. `Bread` і `Pastry`
+успадковують цю модель, додають власні атрибути (`flour_type` і `crust_type`
+для хліба, `filling` для випічки) та можуть враховувати відповідні додаткові
+витрати під час розрахунку маржі. `MarginCalculable` задає структурний
+інтерфейс для поліморфного аналізу без вимоги успадкування від конкретного
+базового класу.
+
+`BakerySummary` — заморожений dataclass зі зведеними результатами. Він блокує
+переприсвоєння полів об'єкта, реалізує порівняння за загальною маржею та
+доступ до значень за ключем для сумісності з формуванням звіту. Це не робить
+вкладені словники глибоко незмінними.
+
+Аналіз також приймає `Mapping`, щоб зберегти сумісність із записами-словниками.
+У форматі CSV та текстового звіту зміни немає: спеціалізовані поля підтипів
+не додаються до цих зовнішніх форматів.
 
 ## Встановлення
 
@@ -29,28 +49,41 @@ python -m pip install -e ".[dev]"
 
 У Linux і macOS середовище активується командою `source .venv/bin/activate`.
 
+Для локальної збірки wheel встановіть інструменти збірки та перевірте пакет у
+чистому середовищі:
+
+```powershell
+python -m build --wheel
+python -m venv .venv-wheel
+.\.venv-wheel\Scripts\python -m pip install --no-deps (Get-ChildItem dist\*.whl).FullName
+.\.venv-wheel\Scripts\python -m kzp_lab --version
+```
+
+У Linux і macOS замість `.venv-wheel\Scripts\python` використовуйте
+`.venv-wheel/bin/python`.
+
 ## Запуск
 
 Вхідний CSV і вихідний файл звіту задаються явно:
 
 ```powershell
-python -m kzp_lab06 --input data/input.csv --output reports/bakery_report.txt
+python -m kzp_lab --input data/input.csv --output reports/bakery_report.txt
 ```
 
 Після встановлення пакунка доступна також команда:
 
 ```powershell
-kzp-lab06 -i data/input.csv -o reports/bakery_report.txt
+kzp-lab -i data/input.csv -o reports/bakery_report.txt
 ```
 
 Переглянути версію встановленого пакунка можна командою
-`python -m kzp_lab06 --version`:
+`python -m kzp_lab --version`:
 
 ```text
-kzp-lab06 1.0.1
+kzp-lab 2.0.0
 ```
 
-Поточна версія пакунка — `1.0.1`; відповідна назва Git-тега — `v1.0.1`.
+Поточна версія пакунка — `2.0.0`.
 
 | Параметр | Скорочено | Обов'язковий | Опис |
 | --- | --- | --- | --- |
@@ -88,9 +121,9 @@ name,kind,weight,cost,price,minutes
 ```python
 from pathlib import Path
 
-from kzp_lab06.analysis import make_summary
-from kzp_lab06.loader import load_records
-from kzp_lab06.reporting import generate_report
+from kzp_lab.analysis import make_summary
+from kzp_lab.loader import load_records
+from kzp_lab.reporting import generate_report
 
 records = load_records(Path("data/input.csv"))
 generate_report(records, Path("reports/bakery_report.txt"))
@@ -100,7 +133,7 @@ summary = make_summary(
 )
 ```
 
-## Перевірки
+## Перевірки та пакетування
 
 Ті самі перевірки запускаються в CI на Ubuntu, Windows і macOS (Python 3.11):
 
@@ -110,5 +143,13 @@ python -m ruff check .
 python -m ruff format --check .
 ```
 
-Код пакунка розміщується в `src/kzp_lab06/`, а тести — у `tests/`.
-Результати лабораторної роботи описані в [REPORT.md](REPORT.md).
+Збірка wheel:
+
+```powershell
+python -m build --wheel
+```
+
+Код пакунка розміщується в `src/kzp_lab/`, а тести — у `tests/`. Тести
+охоплюють валідацію моделей і підтипів, структурний аналіз об'єктів та
+словників, граничне значення маржі, формат звіту, CSV-помилки і CLI. Докладний
+опис LAB_07 наведено в [REPORT.md](REPORT.md).
