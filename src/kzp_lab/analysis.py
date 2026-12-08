@@ -1,5 +1,7 @@
 from collections.abc import Iterable
 
+from .models import BakerySummary
+
 DEFAULT_MARGIN_THRESHOLD = 5.0
 
 
@@ -44,24 +46,27 @@ def make_summary(
     *metrics: str,
     threshold: float = DEFAULT_MARGIN_THRESHOLD,
     **labels: str,
-) -> dict[str, object]:
+) -> BakerySummary:
     """Summarize filtered records and optional numeric metric totals."""
     known_metrics = {"weight", "cost", "price", "minutes", "margin"}
     selected = select_by_margin(list(records), threshold)
     largest_margin = (
         max(selected, key=lambda record: float(record["margin"])) if selected else None
     )
-    summary: dict[str, object] = {
-        "count": len(selected),
-        "selected_records": selected,
-        "average_margin_by_kind": average_margin_by_kind(selected),
-        "unique_kinds": unique_kinds(selected),
-        "largest_margin": largest_margin,
-        "total_weight": sum(float(record["weight"]) for record in selected),
-    }
+    extra: dict[str, float] = {}
     for metric in metrics:
         if metric not in known_metrics:
             raise ValueError(f"Невідома метрика: {metric}")
         key = labels.get(metric, metric)
-        summary[key] = sum(float(record[metric]) for record in selected)
-    return summary
+        extra[key] = sum(float(record[metric]) for record in selected)
+    margin = sum(float(record["margin"]) for record in selected)
+    return BakerySummary(
+        count=len(selected),
+        total_margin=margin,
+        selected_records=tuple(selected),
+        average_margin_by_kind=average_margin_by_kind(selected),
+        unique_kinds=frozenset(unique_kinds(selected)),
+        largest_margin=largest_margin,
+        total_weight=sum(float(record["weight"]) for record in selected),
+        extra=extra,
+    )

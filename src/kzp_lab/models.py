@@ -1,6 +1,8 @@
 """Domain models for bakery records."""
 
+from dataclasses import dataclass, field
 import math
+from typing import Any
 
 
 class BakeryItem:
@@ -122,3 +124,57 @@ class BakeryItem:
     def minutes(self, value: int) -> None:
         """Set a non-negative integer preparation time."""
         self._minutes = self._validate_int(value, "minutes")
+
+
+@dataclass(frozen=True)
+class BakerySummary:
+    """Store an immutable summary of selected bakery records."""
+
+    count: int
+    total_margin: float = 0.0
+    selected_records: tuple[dict[str, object], ...] = ()
+    average_margin_by_kind: dict[str, float] = field(default_factory=dict)
+    unique_kinds: frozenset[str] = field(default_factory=frozenset)
+    largest_margin: dict[str, object] | None = None
+    total_weight: float = 0.0
+    extra: dict[str, float] = field(default_factory=dict, repr=False)
+
+    def __post_init__(self) -> None:
+        """Validate aggregate values at construction time."""
+        if isinstance(self.count, bool) or not isinstance(self.count, int):
+            raise ValueError("count має бути невід'ємним цілим числом")
+        if self.count < 0:
+            raise ValueError("count має бути невід'ємним цілим числом")
+        if isinstance(self.total_margin, bool):
+            raise ValueError("total_margin має бути числом")
+        if not math.isfinite(float(self.total_margin)):
+            raise ValueError("total_margin має бути скінченним числом")
+
+    @property
+    def item_count(self) -> int:
+        """Return the number of selected items."""
+        return self.count
+
+    @property
+    def margin(self) -> float:
+        """Return the total margin."""
+        return self.total_margin
+
+    def __str__(self) -> str:
+        """Return a concise readable summary."""
+        return f"BakerySummary(count={self.count}, total_margin={self.total_margin})"
+
+    def __lt__(self, other: object) -> bool:
+        """Compare summaries by their total margin."""
+        if not isinstance(other, BakerySummary):
+            return NotImplemented
+        return self.total_margin < other.total_margin
+
+    def __getitem__(self, key: str) -> Any:
+        """Return a named summary value for reporting compatibility."""
+        if key in self.extra:
+            return self.extra[key]
+        try:
+            return getattr(self, key)
+        except AttributeError as error:
+            raise KeyError(key) from error
