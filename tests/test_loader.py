@@ -4,6 +4,7 @@ import pytest
 
 from kzp_lab.errors import DataError
 from kzp_lab.loader import load_records
+from kzp_lab.models import Bread
 
 HEADER = "name,kind,weight,cost,price,minutes\n"
 
@@ -20,16 +21,15 @@ def test_load_records_converts_fields_and_normalizes_text(
 
     records = load_records(path)
 
-    assert records == [
-        {
-            "name": "Батон, французький",
-            "kind": "bread",
-            "weight": 450.0,
-            "cost": 18.5,
-            "price": 24.0,
-            "minutes": 40,
-        }
-    ]
+    assert len(records) == 1
+    record = records[0]
+    assert isinstance(record, Bread)
+    assert record.name == "Батон, французький"
+    assert record.kind == "bread"
+    assert record.weight == 450.0
+    assert record.cost == 18.5
+    assert record.price == 24.0
+    assert record.minutes == 40
 
 
 def test_load_records_accepts_empty_but_headered_csv(

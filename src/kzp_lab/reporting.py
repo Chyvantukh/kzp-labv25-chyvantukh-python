@@ -1,10 +1,11 @@
 from collections.abc import Iterable
 from pathlib import Path
 
-from .analysis import DEFAULT_MARGIN_THRESHOLD, make_summary
+from .analysis import BakeryRecord, DEFAULT_MARGIN_THRESHOLD, make_summary
+from .models import BakerySummary
 
 
-def format_report(summary: dict[str, object], threshold: float) -> str:
+def format_report(summary: BakerySummary, threshold: float) -> str:
     """Format summary indicators as deterministic UTF-8-ready text."""
     lines = [
         "ЗВІТ ПРО ОБРОБКУ ДАНИХ ПЕКАРНІ",
@@ -65,7 +66,7 @@ def write_report(path: Path, text: str) -> None:
 
 
 def generate_report(
-    records: Iterable[dict[str, object]],
+    records: Iterable[BakeryRecord],
     output_path: Path,
     threshold: float = DEFAULT_MARGIN_THRESHOLD,
 ) -> None:
