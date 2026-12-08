@@ -37,8 +37,18 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - name: Install build dependencies
+        run: python -m pip install --upgrade pip build wheel
       - name: Build wheel
-        run: python -m pip wheel . --no-deps --wheel-dir dist
+        run: python -m build --wheel
+      - name: Create clean wheel environment
+        run: python -m venv .venv-wheel
+      - name: Install wheel and verify CLI
+        run: |
+          .venv-wheel/bin/python -m pip install --upgrade pip
+          .venv-wheel/bin/python -m pip install --no-deps dist/*.whl
+          .venv-wheel/bin/python -m kzp_lab --version
+          .venv-wheel/bin/python -m kzp_lab --input data/input.csv --output reports/wheel-summary.txt
       - name: Upload wheel artifact
         uses: actions/upload-artifact@v4
         with:
