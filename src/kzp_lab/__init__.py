@@ -1,1 +1,5 @@
-"""CSV data reporting package for Laboratory 6."""
+"""CSV data reporting package"""
+
+from .models import BakeryItem
+
+__all__ = ["BakeryItem"]
