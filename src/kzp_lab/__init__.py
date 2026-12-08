@@ -1,5 +1,5 @@
 """CSV data reporting package"""
 
-from .models import BakeryItem, BakerySummary
+from .models import BakeryItem, BakerySummary, Bread, Pastry
 
-__all__ = ["BakeryItem", "BakerySummary"]
+__all__ = ["BakeryItem", "BakerySummary", "Bread", "Pastry"]

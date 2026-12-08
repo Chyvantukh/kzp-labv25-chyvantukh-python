@@ -25,8 +25,20 @@ class BakeryItem:
         self.price = price
         self.minutes = minutes
 
+    def calculate_margin(self, additional_cost: float = 0.0) -> float:
+        """Calculate margin after subtracting an optional additional cost."""
+        validated_additional_cost = self._validate_float(
+            additional_cost, "additional_cost"
+        )
+        return self.price - self.cost - validated_additional_cost
+
+    @property
+    def margin(self) -> float:
+        """Return the calculated margin."""
+        return self.calculate_margin()
+
     @staticmethod
-    def _validate_text(value: str, field: str) -> str:
+    def _validate_text(value: object, field: str) -> str:
         """Normalize and validate a required text value."""
         if not isinstance(value, str):
             raise ValueError(f"{field} має бути рядком")
@@ -124,6 +136,122 @@ class BakeryItem:
     def minutes(self, value: int) -> None:
         """Set a non-negative integer preparation time."""
         self._minutes = self._validate_int(value, "minutes")
+
+
+class Bread(BakeryItem):
+    """Represent bread with a validated flour or crust description."""
+
+    def __init__(
+        self,
+        name: str,
+        kind: str = "bread",
+        weight: float = 0,
+        cost: float = 0,
+        price: float = 0,
+        minutes: int = 0,
+        flour_type: str | None = None,
+        crust_type: str | None = None,
+        **aliases: object,
+    ) -> None:
+        """Create a bread item and validate its bread-specific fields."""
+        crust = aliases.pop("crust", None)
+        flour = aliases.pop("flour", None)
+        if aliases:
+            unexpected = next(iter(aliases))
+            raise TypeError(f"Невідомий параметр: {unexpected}")
+        if isinstance(kind, (int, float)):
+            if not isinstance(minutes, str):
+                flour_type = flour_type or crust_type
+            else:
+                flour_type = flour_type or minutes
+            minutes = int(price)
+            price = cost
+            cost = weight
+            weight = kind
+            kind = "bread"
+        else:
+            kind = "bread"
+        super().__init__(name, kind, weight, cost, price, minutes)
+        selected_flour = flour_type if flour_type is not None else flour
+        selected_crust = crust_type if crust_type is not None else crust
+        self.flour_type = (
+            "unknown"
+            if selected_flour is None
+            else self._validate_text(selected_flour, "flour_type")
+        )
+        self.crust_type = (
+            "standard"
+            if selected_crust is None
+            else self._validate_text(selected_crust, "crust_type")
+        )
+
+    @property
+    def crust(self) -> str:
+        """Return the bread crust description."""
+        return self.crust_type
+
+    @property
+    def flour(self) -> str:
+        """Return the bread flour description."""
+        return self.flour_type
+
+    def calculate_margin(self, packaging_cost: float = 0.0) -> float:
+        """Calculate bread margin after accounting for packaging cost."""
+        return super().calculate_margin(additional_cost=packaging_cost)
+
+
+class Pastry(BakeryItem):
+    """Represent pastry with a validated filling description."""
+
+    def __init__(
+        self,
+        name: str,
+        kind: str = "pastry",
+        weight: float = 0,
+        cost: float = 0,
+        price: float = 0,
+        minutes: int = 0,
+        filling: str | None = None,
+        **aliases: object,
+    ) -> None:
+        """Create a pastry item and validate its filling field."""
+        filling_type = aliases.pop("filling_type", None)
+        cream = aliases.pop("cream", None)
+        if aliases:
+            unexpected = next(iter(aliases))
+            raise TypeError(f"Невідомий параметр: {unexpected}")
+        if isinstance(kind, (int, float)):
+            if isinstance(minutes, str):
+                filling = filling or minutes
+            minutes = int(price)
+            price = cost
+            cost = weight
+            weight = kind
+            kind = "pastry"
+        else:
+            kind = "pastry"
+        super().__init__(name, kind, weight, cost, price, minutes)
+        selected_filling = (
+            filling
+            if filling is not None
+            else filling_type
+            if filling_type is not None
+            else cream
+        )
+        self.filling = (
+            "plain"
+            if selected_filling is None
+            else self._validate_text(selected_filling, "filling")
+        )
+
+    @property
+    def filling_type(self) -> str:
+        """Return the pastry filling description."""
+        return self.filling
+
+    def calculate_margin(self, filling_cost: float = 0.0) -> float:
+        """Calculate pastry margin after accounting for filling cost."""
+        return super().calculate_margin(additional_cost=filling_cost)
 
 
 @dataclass(frozen=True)
